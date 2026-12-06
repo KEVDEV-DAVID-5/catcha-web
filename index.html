@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catcha | Automatización de procesos con software</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* ===== TOKENS: cambia aquí colores y tipografía para toda la página ===== */
+:root{
+  --bg:#000; --surface:#0d0d0d; --line:#2a2a2a; --text:#f5f5f5; --muted:#9a9a9a;
+  --font:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --max:1080px; --gap:clamp(64px,10vw,120px);
+  color-scheme:dark; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:calc(72px + env(safe-area-inset-top,0px));scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+/* ===== NAV (se genera sola con las secciones que tengan data-nav) ===== */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:1.25rem;letter-spacing:.02em}
+.brand svg{width:34px;height:auto}
+nav{display:flex;gap:22px;overflow-x:auto}
+nav a{color:var(--muted);text-decoration:none;font-size:.95rem;white-space:nowrap}
+nav a:hover{color:var(--text)}
+
+/* ===== SECCIONES: todas comparten esta estructura ===== */
+.sec{padding:var(--gap) 0;border-top:1px solid var(--line)}
+.sec h2{font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.1;margin:0 0 14px;font-weight:800;letter-spacing:-.02em}
+.sec .lead{color:var(--muted);max-width:56ch;margin:0 0 48px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px}
+.item h3{margin:0 0 8px;font-size:1.15rem}
+.item p{margin:0;color:var(--muted);font-size:.97rem}
+.item .tag{display:inline-block;margin-bottom:14px;font-size:.85rem;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 12px}
+.item .result{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--text);font-size:.97rem}
+
+/* ===== HÉROE ===== */
+.hero{padding:clamp(56px,10vw,120px) 0 var(--gap);text-align:center;border:0}
+.stage{position:relative;width:min(760px,100%);margin:0 auto 24px;padding:clamp(70px,14vw,90px) 0}
+.hero .logo{width:min(380px,54vw);height:auto;margin:0 auto;display:block}
+/* Los 4 elementos que rodean al gato: movimiento leve y distinto en cada uno */
+.toy{position:absolute;width:clamp(72px,15vw,130px);height:auto;animation:drift var(--t) ease-in-out infinite alternate}
+/* Elementos decorativos regados por toda la página (los genera el script al final) */
+body{position:relative}
+main,footer{position:relative;z-index:1}
+#scatter{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bg{position:absolute;height:auto;opacity:.22;animation:drift var(--t) ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(0,0) rotate(calc(var(--r) * -1))}to{transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.hero h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.05;margin:0 auto 18px;max-width:18ch;font-weight:800;letter-spacing:-.03em}
+.hero p{color:var(--muted);max-width:52ch;margin:0 auto 32px;font-size:1.1rem}
+.btn{display:inline-block;background:var(--text);color:var(--bg);text-decoration:none;font-weight:600;padding:14px 28px;border-radius:99px;border:0;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{opacity:.85}
+/* Botón con gato: al pasar el mouse el blanco se corre a la derecha y aparece el logo */
+.cta{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;border:1px solid var(--text);background:var(--bg);color:var(--bg);transition:color .35s ease}
+.cta::before{content:"";position:absolute;inset:0;background:var(--text);z-index:-1;transition:transform .45s cubic-bezier(.7,0,.2,1)}
+.cta svg{flex:none;width:0;height:auto;margin-right:0;opacity:0;transition:width .45s cubic-bezier(.7,0,.2,1),margin .45s cubic-bezier(.7,0,.2,1),opacity .3s .12s}
+.cta:hover,.cta:focus-visible{color:var(--text);opacity:1}
+.cta:hover::before,.cta:focus-visible::before{transform:translateX(101%)}
+.cta:hover svg,.cta:focus-visible svg{width:40px;margin-right:12px;opacity:1}
+@media (prefers-reduced-motion:reduce){.cta,.cta::before,.cta svg{transition:none}}
+/* El único momento animado: el gato parpadea al cargar */
+.eye{transform-box:fill-box;transform-origin:center;animation:blink .5s 1.2s ease-in-out 2}
+@keyframes blink{50%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.eye,.toy,.bg{animation:none}html{scroll-behavior:auto}}
+
+/* ===== CONTACTO ===== */
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:40px}
+form{display:grid;gap:14px}
+label{font-size:.92rem;color:var(--muted);display:grid;gap:6px}
+input,textarea{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;width:100%}
+textarea{min-height:120px;resize:vertical}
+.direct a{display:block;font-size:1.15rem;margin-bottom:10px}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:.9rem;text-align:center}
+</style>
+</head>
+<body>
+<div id="scatter" aria-hidden="true"></div>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#inicio" aria-label="Catcha, inicio">
+      <svg viewBox="0 0 344 246" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#cat"/></svg>
+      Catcha
+    </a>
+    <nav id="nav" aria-label="Secciones"></nav>
+  </div>
+</header>
+
+<!-- Logo reutilizable (dibujado con trazos, editable aquí) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="cat">
+      <polyline points="80,95 85,28 140,62"/><polyline points="200,62 256,28 264,95"/>
+      <line x1="47" y1="142" x2="108" y2="160"/><line x1="44" y1="174" x2="108" y2="174"/><line x1="50" y1="205" x2="108" y2="186"/>
+      <line x1="295" y1="142" x2="233" y2="160"/><line x1="298" y1="174" x2="233" y2="174"/><line x1="292" y1="205" x2="233" y2="186"/>
+      <polygon points="155,157 187,157 171,175" fill="#fff" stroke-width="3"/>
+    </g>
+  </defs>
+</svg>
+
+<main>
+
+  <section class="sec hero" id="inicio">
+    <div class="wrap">
+      <div class="stage">
+        <svg class="toy" style="left:2%;top:0;--x:6px;--y:-10px;--r:8deg;--t:6s" viewBox="0 0 512 512" aria-hidden="true"><g transform="translate(-24,-24)"><defs><clipPath id="bola"><circle cx="256" cy="256" r="130"/></clipPath></defs><g fill="none" stroke="#FFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><circle cx="256" cy="256" r="130"/><g clip-path="url(#bola)"><g transform="rotate(-35 256 256)"><path d="M100 196 Q256 136 412 196"/><path d="M100 256 Q256 196 412 256"/><path d="M100 316 Q256 256 412 316"/></g><g transform="rotate(40 256 256)"><path d="M100 226 Q256 286 412 226"/><path d="M100 296 Q256 356 412 296"/></g></g><path d="M321 368.6 C335 415 395 395 400 430 S440 462 462 430"/></g></g></svg>
+        <svg class="toy" style="right:2%;top:2%;--x:-8px;--y:8px;--r:6deg;--t:7s" viewBox="0 0 512 512" aria-hidden="true"><g transform="translate(-4,0)"><g fill="none" stroke="#FFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M110 256 C160 180 290 180 340 256 C290 332 160 332 110 256 Z"/><path d="M340 256 L412 204 Q392 256 412 308 Z"/><path d="M185 204 L205 160 Q235 170 265 204"/><path d="M205 220 Q228 256 205 292"/></g><circle cx="165" cy="243" r="8" fill="#FFF"/></g></svg>
+        <svg class="toy" style="left:5%;bottom:0;--x:10px;--y:-6px;--r:4deg;--t:5.5s" viewBox="0 0 512 512" aria-hidden="true"><g transform="translate(-16,24)"><g fill="none" stroke="#FFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M120 300 C120 230 190 190 260 195 C340 200 380 250 380 300 Z"/><path d="M380 300 C430 300 450 250 420 225 C405 213 388 225 398 238"/><circle cx="246" cy="208" r="38" fill="#000"/><line x1="124" y1="268" x2="80" y2="254"/><line x1="122" y1="282" x2="78" y2="288"/></g><circle cx="172" cy="258" r="8" fill="#FFF"/><circle cx="121" cy="299" r="9" fill="#FFF"/></g></svg>
+        <svg class="toy" style="right:4%;bottom:2%;--x:-6px;--y:-8px;--r:7deg;--t:6.5s" viewBox="0 0 512 512" aria-hidden="true"><g fill="none" stroke="#FFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><circle cx="256" cy="240" r="120"/><circle cx="256" cy="240" r="92"/><rect x="230" y="104" width="52" height="56" rx="10" fill="#000"/><line x1="230" y1="132" x2="282" y2="132"/><line x1="256" y1="360" x2="256" y2="372"/><circle cx="256" cy="400" r="28"/><line x1="232" y1="396" x2="280" y2="396"/></g><circle cx="352" cy="288" r="5" fill="#FFF"/><circle cx="320" cy="320" r="5" fill="#FFF"/><circle cx="288" cy="338" r="5" fill="#FFF"/><circle cx="256" cy="412" r="5" fill="#FFF"/></svg>
+      <svg class="logo" viewBox="0 0 344 246" role="img" aria-label="Logo de Catcha: cara de gato" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+        <use href="#cat"/>
+        <circle class="eye" cx="130" cy="132" r="11" fill="#fff" stroke="none"/>
+        <circle class="eye" cx="211" cy="132" r="11" fill="#fff" stroke="none"/>
+      </svg>
+      </div>
+      <h1>Automatizamos lo repetitivo para que tu negocio crezca</h1>
+      <p>Desarrollamos software que atiende pedidos, controla inventarios y coordina entregas por ti, sea que vendas productos o distribuyas elementos esenciales.</p>
+      <a class="btn cta" href="#contacto"><svg viewBox="0 0 344 246" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#cat"/><circle cx="130" cy="132" r="13" fill="#fff" stroke="none"/><circle cx="211" cy="132" r="13" fill="#fff" stroke="none"/></svg>Hablemos de tu proyecto</a>
+    </div>
+  </section>
+
+  <!--
+    ================== CÓMO AGREGAR UNA SECCIÓN NUEVA ==================
+    1. Copia un bloque <section class="sec" ...> completo.
+    2. Cambia el id y el atributo data-nav (ese texto aparece solo en el menú).
+    3. Ponla en el orden que quieras: el menú se arma solo.
+    Mantén "contacto" siempre como última sección.
+
+    SECCIÓN DE VISIÓN (vacía por ahora, descomenta cuando tengas el texto):
+    <section class="sec" id="vision" data-nav="Visión">
+      <div class="wrap"><h2>Visión</h2><p class="lead">…</p></div>
+    </section>
+    ====================================================================
+  -->
+
+  <section class="sec" id="servicios" data-nav="Servicios">
+    <div class="wrap">
+      <h2>Servicios</h2>
+      <p class="lead">Software hecho a la medida de cómo trabaja tu empresa, desde la idea hasta que funciona solo.</p>
+      <div class="grid">
+        <article class="item"><h3>Automatización de procesos</h3><p>Conectamos tus herramientas para que pedidos, facturas y avisos se gestionen sin trabajo manual.</p></article>
+        <article class="item"><h3>Sistemas de ventas</h3><p>Catálogos, pedidos y seguimiento de clientes en un solo lugar, listos para vender todos los días.</p></article>
+        <article class="item"><h3>Distribución y logística</h3><p>Control de inventario, rutas y entregas para quienes distribuyen productos esenciales.</p></article>
+        <article class="item"><h3>Asistentes con IA</h3><p>Asistentes que responden a tus clientes, toman pedidos y resuelven dudas a cualquier hora.</p></article>
+        <article class="item"><h3>Desarrollo a la medida</h3><p>Aplicaciones web y herramientas internas diseñadas para el proceso exacto de tu negocio.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="casos" data-nav="Casos de éxito">
+    <div class="wrap">
+      <h2>Casos de éxito</h2>
+      <p class="lead">Ejemplos de lo que logramos con nuestros clientes. Reemplaza estos textos de muestra por tus casos reales.</p>
+      <div class="grid">
+        <article class="item"><span class="tag">Venta de productos</span><h3>Tienda con pedidos automáticos</h3><p>Un comercio recibía pedidos por mensajes y los anotaba a mano.</p><p class="result">Resultado: pedidos registrados al instante y menos errores. (dato de ejemplo)</p></article>
+        <article class="item"><span class="tag">Distribución</span><h3>Distribuidora con inventario en vivo</h3><p>Una distribuidora no sabía qué tenía en bodega hasta contar.</p><p class="result">Resultado: inventario actualizado en cada entrega. (dato de ejemplo)</p></article>
+        <article class="item"><span class="tag">Servicios</span><h3>Atención al cliente con IA</h3><p>Un negocio perdía clientes por no responder fuera de horario.</p><p class="result">Resultado: respuestas a cualquier hora. (dato de ejemplo)</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contacto: dejar siempre al final -->
+  <section class="sec" id="contacto" data-nav="Contacto">
+    <div class="wrap">
+      <h2>Contacto</h2>
+      <p class="lead">Cuéntanos qué quieres automatizar y te respondemos con una propuesta.</p>
+      <div class="contact">
+        <form id="form">
+          <label>Nombre<input name="nombre" required autocomplete="name"></label>
+          <label>Correo<input name="correo" type="email" required autocomplete="email"></label>
+          <label>¿Qué quieres automatizar?<textarea name="mensaje" required></textarea></label>
+          <button class="btn" type="submit">Enviar mensaje</button>
+        </form>
+        <div class="direct">
+          <!-- Reemplaza con tus datos reales -->
+          <a href="mailto:hola@catcha.co" id="mail">hola@catcha.co</a>
+          <a href="https://wa.me/570000000000">WhatsApp: +57 000 000 0000</a>
+          <p class="item" style="margin-top:20px">Medellín, Colombia. Trabajamos con clientes de todo el país.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer><div class="wrap">© <span id="year"></span> Catcha. Todos los derechos reservados.</div></footer>
+
+<script>
+// Menú automático: toma todas las secciones con data-nav
+const nav = document.getElementById('nav');
+document.querySelectorAll('section[data-nav]').forEach(s => {
+  const a = document.createElement('a');
+  a.href = '#' + s.id; a.textContent = s.dataset.nav; nav.appendChild(a);
+});
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// Regado de elementos por toda la página: reparte copias de los 4 dibujos de forma pareja
+// y esquiva al gato y a los 4 principales. Para más o menos elementos cambia 'skip' (0 a 1).
+const layer = document.getElementById('scatter');
+const sources = [...document.querySelectorAll('.stage .toy')];
+function scatter(){
+  layer.innerHTML = '';
+  const W = document.body.clientWidth, H = document.body.scrollHeight;
+  const small = W < 600, row = small ? 200 : 170, cols = small ? 3 : 6, skip = .45;
+  const avoid = [...document.querySelectorAll('.stage .toy,.hero .logo')].map(e => {
+    const r = e.getBoundingClientRect();
+    return {l:r.left-12, r:r.right+12, t:r.top+scrollY-12, b:r.bottom+scrollY+12};
+  });
+  let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  let k = 0;
+  for (let y = 90; y < H - 60; y += row) {
+    for (let c = 0; c < cols; c++) {
+      if (rnd() < skip) continue;
+      const size = (small ? 32 : 38) + rnd() * (small ? 22 : 34);
+      const x = (c + rnd() * .6) * (W / cols), yy = y + rnd() * (row - size);
+      if (avoid.some(a => x < a.r && x + size > a.l && yy < a.b && yy + size > a.t)) continue;
+      const el = sources[k++ % sources.length].cloneNode(true);
+      el.setAttribute('class', 'bg');
+      el.style.cssText = `left:${x}px;top:${yy}px;width:${size}px;--x:${(rnd()*14-7).toFixed(1)}px;--y:${(rnd()*14-7).toFixed(1)}px;--r:${(rnd()*10+3).toFixed(0)}deg;--t:${(5+rnd()*4).toFixed(1)}s;animation-delay:-${(rnd()*6).toFixed(1)}s`;
+      layer.appendChild(el);
+    }
+  }
+}
+let lastW = 0, timer;
+addEventListener('load', () => { lastW = document.body.clientWidth; scatter(); });
+document.fonts && document.fonts.ready.then(scatter);
+addEventListener('resize', () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => { if (document.body.clientWidth !== lastW) { lastW = document.body.clientWidth; scatter(); } }, 200);
+});
+// El formulario abre tu correo con el mensaje listo (hasta conectar un servicio de envío)
+document.getElementById('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const body = encodeURIComponent(f.get('mensaje') + '\n\n' + f.get('nombre') + ' (' + f.get('correo') + ')');
+  location.href = 'mailto:hola@catcha.co?subject=' + encodeURIComponent('Contacto desde la web: ' + f.get('nombre')) + '&body=' + body;
+});
+</script>
+</body>
+</html>
