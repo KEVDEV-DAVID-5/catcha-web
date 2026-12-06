@@ -1,0 +1,72 @@
+:root{
+  --bg:#000; --surface:#0d0d0d; --line:#2a2a2a; --text:#f5f5f5; --muted:#9a9a9a;
+  --font:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --max:1080px; --gap:clamp(64px,10vw,120px);
+  color-scheme:dark; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:calc(72px + env(safe-area-inset-top,0px));scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+/* ===== NAV (se genera sola con las secciones que tengan data-nav) ===== */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:1.25rem;letter-spacing:.02em}
+.brand svg{width:34px;height:auto}
+nav{display:flex;gap:22px;overflow-x:auto}
+nav a{color:var(--muted);text-decoration:none;font-size:.95rem;white-space:nowrap}
+nav a:hover{color:var(--text)}
+
+/* ===== SECCIONES: todas comparten esta estructura ===== */
+.sec{padding:var(--gap) 0;border-top:1px solid var(--line)}
+.sec h2{font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.1;margin:0 0 14px;font-weight:800;letter-spacing:-.02em}
+.sec .lead{color:var(--muted);max-width:56ch;margin:0 0 48px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px}
+.item h3{margin:0 0 8px;font-size:1.15rem}
+.item p{margin:0;color:var(--muted);font-size:.97rem}
+.item .tag{display:inline-block;margin-bottom:14px;font-size:.85rem;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 12px}
+.item .result{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--text);font-size:.97rem}
+
+/* ===== HÉROE ===== */
+.hero{padding:clamp(56px,10vw,120px) 0 var(--gap);text-align:center;border:0}
+.stage{position:relative;width:min(760px,100%);margin:0 auto 24px;padding:clamp(70px,14vw,90px) 0}
+.hero .logo{width:min(380px,54vw);height:auto;margin:0 auto;display:block}
+/* Los 4 elementos que rodean al gato: movimiento leve y distinto en cada uno */
+.toy{position:absolute;width:clamp(72px,15vw,130px);height:auto;animation:drift var(--t) ease-in-out infinite alternate}
+/* Elementos decorativos regados por toda la página (los genera el script al final) */
+body{position:relative}
+main,footer{position:relative;z-index:1}
+#scatter{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bg{position:absolute;height:auto;opacity:.22;animation:drift var(--t) ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(0,0) rotate(calc(var(--r) * -1))}to{transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.hero h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.05;margin:0 auto 18px;max-width:18ch;font-weight:800;letter-spacing:-.03em}
+.hero p{color:var(--muted);max-width:52ch;margin:0 auto 32px;font-size:1.1rem}
+.btn{display:inline-block;background:var(--text);color:var(--bg);text-decoration:none;font-weight:600;padding:14px 28px;border-radius:99px;border:0;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{opacity:.85}
+/* Botón con gato: al pasar el mouse el blanco se corre a la derecha y aparece el logo */
+.cta{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;border:1px solid var(--text);background:var(--bg);color:var(--bg);transition:color .35s ease}
+.cta::before{content:"";position:absolute;inset:0;background:var(--text);z-index:-1;transition:transform .45s cubic-bezier(.7,0,.2,1)}
+.cta svg{flex:none;width:0;height:auto;margin-right:0;opacity:0;transition:width .45s cubic-bezier(.7,0,.2,1),margin .45s cubic-bezier(.7,0,.2,1),opacity .3s .12s}
+.cta:hover,.cta:focus-visible{color:var(--text);opacity:1}
+.cta:hover::before,.cta:focus-visible::before{transform:translateX(101%)}
+.cta:hover svg,.cta:focus-visible svg{width:40px;margin-right:12px;opacity:1}
+@media (prefers-reduced-motion:reduce){.cta,.cta::before,.cta svg{transition:none}}
+/* El único momento animado: el gato parpadea al cargar */
+.eye{transform-box:fill-box;transform-origin:center;animation:blink .5s 1.2s ease-in-out 2}
+@keyframes blink{50%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.eye,.toy,.bg{animation:none}html{scroll-behavior:auto}}
+
+/* ===== CONTACTO ===== */
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:40px}
+form{display:grid;gap:14px}
+label{font-size:.92rem;color:var(--muted);display:grid;gap:6px}
+input,textarea{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;width:100%}
+textarea{min-height:120px;resize:vertical}
+.direct a{display:block;font-size:1.15rem;margin-bottom:10px}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:.9rem;text-align:center}
